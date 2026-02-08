@@ -1,0 +1,131 @@
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+  background: linear-gradient(135deg, #f0f4ff, #e6f0ff);
+  padding: 20px;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* ===== KARTICA ZA LOGIN ===== */
+.auth-card {
+  background: white;
+  border-radius: 20px;
+  padding: 40px 30px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0, 52, 153, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0, 52, 153, 0.25);
+}
+
+/* ===== NASLOVI I TEKST ===== */
+.auth-title {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #001f4d;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.auth-subtitle {
+  font-size: 1rem;
+  color: #003d99;
+  margin-bottom: 25px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ===== FORMA ===== */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-field label {
+  display: block;
+  font-weight: 600;
+  color: #001f4d;
+  margin-bottom: 6px;
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #cce0ff;
+  border-radius: 12px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-field input:focus {
+  border-color: #0052cc;
+  box-shadow: 0 0 8px rgba(0, 82, 204, 0.3);
+}
+
+/* ===== DUGME LOGIN ===== */
+.auth-submit {
+  background-color: #0052cc;
+  color: white;
+  font-weight: 700;
+  padding: 12px 0;
+  border-radius: 25px;
+  font-size: 1.05rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.auth-submit:hover {
+  background-color: #003d99;
+  transform: translateY(-2px);
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ===== EXTRA LINKOVI ===== */
+.auth-extra {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #003d99;
+}
+
+.auth-extra-link {
+  display: block;
+  color: #0052cc;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 5px;
+  transition: color 0.3s ease;
+}
+
+.auth-extra-link:hover {
+  color: #003d99;
+  text-decoration: underline;
+}
+
+/* ===== RESPONSIVNOST ===== */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 30px 20px;
+  }
+
+  .auth-title {
+    font-size: 1.7rem;
+  }
+
+  .auth-subtitle {
+    font-size: 0.95rem;
+  }
+}

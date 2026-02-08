@@ -20,14 +20,59 @@ export default function Register() {
     }))
   }
 
-  const handleSubmit = (e) => {
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    
-    console.log('Register:', formData)
+    setError('')
+
+
+
+    if (formData.password !== formData.passwordConfirm) {
+      setError('Lozinke se ne poklapaju')
+      return
+    }
+
+    if (formData.password.length < 8) {
+      setError('Lozinka mora biti duža od 8 karaktera')
+      return
+    }
+
+    setLoading(true)
+
+    try {
+      const response = await fetch('http://localhost:8000/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ime: formData.ime,
+          prezime: formData.prezime,
+          email: formData.email,
+          password: formData.password,
+          password_confirmation: formData.passwordConfirm
+        })
+      })
+      
+      const data = await response.json()
+      
+      if (!response.ok) {
+        setError(data.message || 'Registration failed')
+      } else {
+        console.log('Registration successful:', data)
+        localStorage.setItem('token', data.token)
+        window.location.href = '/dashboard'
+      }
+    } catch (err) {
+      setError('Error: ' + err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <Forma title="Registracija" onSubmit={handleSubmit}>
+      {error && <p style={{color: 'red', marginBottom: '10px'}}>{error}</p>}
       <div className="form-group">
         <label htmlFor="ime">Ime:</label>
         <input
@@ -88,7 +133,7 @@ export default function Register() {
         />
       </div>
 
-      <Dugme type="submit">Registruj se</Dugme>
+      <Dugme type="submit" disabled={loading}>{loading ? 'Učitavanje...' : 'Registruj se'}</Dugme>
     </Forma>
   )
 }
