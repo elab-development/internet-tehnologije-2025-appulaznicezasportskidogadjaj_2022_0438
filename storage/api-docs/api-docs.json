@@ -1,0 +1,63 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Dogadjaji API",
+        "description": "API za upravljanje sportskim dogadjajima",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000",
+            "description": "Local server"
+        }
+    ],
+    "paths": {
+        "/api/sportskidogadjaji": {
+            "get": {
+                "tags": [
+                    "Sportski dogadjaji"
+                ],
+                "summary": "Vraca sve sportske dogadjaje",
+                "operationId": "9313c0900d85df3f41ce866beabfeb00",
+                "responses": {
+                    "200": {
+                        "description": "Lista sportskih dogadjaja"
+                    }
+                }
+            }
+        },
+        "/api/sportskidogadjaji/{id}": {
+            "get": {
+                "tags": [
+                    "Sportski dogadjaji"
+                ],
+                "summary": "Vraca jedan sportski dogadjaj po ID",
+                "operationId": "c7b02951674c3ab0f7ff98bb9bd3cf67",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Jedan sportski dogadjaj"
+                    },
+                    "404": {
+                        "description": "Dogadjaj nije pronadjen"
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Sportski dogadjaji",
+            "description": "Sportski dogadjaji"
+        }
+    ]
+}

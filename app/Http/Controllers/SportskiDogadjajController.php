@@ -4,39 +4,61 @@ namespace App\Http\Controllers;
 
 use App\Models\SportskiDogadjaj;
 use App\Models\User;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\SportskiDogadjajResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
+use OpenApi\Attributes as OA;
 
+#[OA\Info(
+    title: "Dogadjaji API",
+    version: "1.0.0",
+    description: "API za upravljanje sportskim dogadjajima"
+)]
+#[OA\Server(
+    url: "http://localhost:8000",
+    description: "Local server"
+)]
 class SportskiDogadjajController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    #[OA\Get(
+        path: "/api/sportskidogadjaji",
+        summary: "Vraca sve sportske dogadjaje",
+        tags: ["Sportski dogadjaji"],
+        responses: [new OA\Response(response: 200, description: "Lista sportskih dogadjaja")]
+    )]
     public function index()
     {
         return SportskiDogadjajResource::collection(SportskiDogadjaj::all());
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    #[OA\Get(
+        path: "/api/sportskidogadjaji/{id}",
+        summary: "Vraca jedan sportski dogadjaj po ID",
+        tags: ["Sportski dogadjaji"],
+        parameters: [
+            new OA\Parameter(
+                name: "id",
+                in: "path",
+                required: true,
+                schema: new OA\Schema(type: "integer")
+            )
+        ],
+        responses: [
+            new OA\Response(response: 200, description: "Jedan sportski dogadjaj"),
+            new OA\Response(response: 404, description: "Dogadjaj nije pronadjen")
+        ]
+    )]
+    public function show($id)
     {
-        //
+        return new SportskiDogadjajResource(SportskiDogadjaj::findOrFail($id));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        
         if (!$user || !$user->canCreateEvent()) {
             return response()->json([
                 'message' => 'Nemate dozvolu da kreirate sportski dogadjaj. Samo admin može kreirati dogadjaje.',
@@ -65,31 +87,11 @@ class SportskiDogadjajController extends Controller
         return response()->json(new SportskiDogadjajResource($sportskiDogadjaj), 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
-    {
-        return new SportskiDogadjajResource(SportskiDogadjaj::findOrFail($id));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(SportskiDogadjaj $sportskiDogadjaj)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, $id)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        
         if (!$user || !$user->canEditEvent()) {
             return response()->json([
                 'message' => 'Nemate dozvolu da menjate sportski dogadjaj. Samo admin i moderator mogu menjati dogadjaje.',
@@ -124,15 +126,11 @@ class SportskiDogadjajController extends Controller
         return response()->json(new SportskiDogadjajResource($sportskiDogadjaj), 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($id)
     {
         /** @var User $user */
         $user = Auth::user();
 
-        
         if (!$user || !$user->canDeleteEvent()) {
             return response()->json([
                 'message' => 'Nemate dozvolu da obrišete sportski dogadjaj. Samo admin može brisati dogadjaje.',
