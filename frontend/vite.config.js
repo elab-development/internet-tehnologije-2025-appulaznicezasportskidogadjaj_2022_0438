@@ -7,7 +7,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        // Docker nginx is exposed on host port 80, proxy to that
+        target: 'http://localhost',
         changeOrigin: true,
         secure: false,
       }

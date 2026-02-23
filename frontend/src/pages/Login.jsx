@@ -15,13 +15,38 @@ export default function Login() {
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:8000/api/login', {
+      // Ensure CSRF cookie is set (for Laravel Sanctum)
+      await fetch('/sanctum/csrf-cookie', { credentials: 'include' })
+
+      // Get CSRF token from cookies
+      const csrfToken = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('XSRF-TOKEN='))
+        ?.split('=')[1] || ''
+
+      const response = await fetch('/api/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': decodeURIComponent(csrfToken) || '',
+          'Accept': 'application/json'
+        },
         body: JSON.stringify({ email, password })
       })
       
-      const data = await response.json()
+      // Check content-type to see if response is JSON
+      const contentType = response.headers.get('content-type')
+      let data
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json()
+      } else {
+        const text = await response.text()
+        console.error('Non-JSON response from /api/login:', text)
+        setError('Server error: Invalid response format')
+        setLoading(false)
+        return
+      }
       
       if (!response.ok) {
         // Handle validation errors from backend
@@ -37,6 +62,7 @@ export default function Login() {
         window.location.href = '/dashboard'
       }
     } catch (err) {
+      console.error('Login error:', err)
       setError('Error: ' + err.message)
     } finally {
       setLoading(false)

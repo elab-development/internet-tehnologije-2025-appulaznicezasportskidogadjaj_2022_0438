@@ -7,7 +7,7 @@ export default function Dogadjaji() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/sportskidogadjaji")
+    fetch("/api/sportskidogadjaji")
       .then(res => res.json())
       .then(res => {
         setDogadjaji(res.data);

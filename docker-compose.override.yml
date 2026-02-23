@@ -1,0 +1,31 @@
+# This file is automatically included by docker-compose for local development
+# Use `docker-compose -f docker-compose.yml` to exclude it for production
+
+
+
+services:
+  app:
+    environment:
+      - APP_DEBUG=true
+      - APP_ENV=local
+    volumes:
+      - ./:/var/www
+
+  db:
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./docker/mysql.cnf:/etc/mysql/conf.d/mysql.cnf:ro
+
+  nginx:
+    ports:
+      - "80:80"
+
+  frontend:
+    environment:
+      - NODE_ENV=development
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules

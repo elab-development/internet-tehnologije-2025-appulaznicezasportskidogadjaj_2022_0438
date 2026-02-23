@@ -42,9 +42,23 @@ export default function Register() {
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:8000/api/register', {
+      // Ensure CSRF cookie is set (for Laravel Sanctum)
+      await fetch('/sanctum/csrf-cookie', { credentials: 'include' })
+
+      // Get CSRF token from cookies
+      const csrfToken = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('XSRF-TOKEN='))
+        ?.split('=')[1] || ''
+
+      const response = await fetch('/api/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': decodeURIComponent(csrfToken) || '',
+          'Accept': 'application/json'
+        },
         body: JSON.stringify({
           ime: formData.ime,
           prezime: formData.prezime,
@@ -54,16 +68,28 @@ export default function Register() {
         })
       })
       
-      const data = await response.json()
+      // Check content-type to see if response is JSON
+      const contentType = response.headers.get('content-type')
+      let data
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json()
+      } else {
+        const text = await response.text()
+        console.error('Non-JSON response from /api/register:', text)
+        setError('Server error: Invalid response format')
+        setLoading(false)
+        return
+      }
       
       if (!response.ok) {
-        setError(data.message || 'Registration failed')
+        setError(data.message || data.errors?.email?.[0] || 'Registration failed')
       } else {
         console.log('Registration successful:', data)
         localStorage.setItem('token', data.token)
         window.location.href = '/dashboard'
       }
     } catch (err) {
+      console.error('Registration error:', err)
       setError('Error: ' + err.message)
     } finally {
       setLoading(false)
